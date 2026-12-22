@@ -8,20 +8,78 @@
   <body>
     <main class="page">
       <header class="hero">
+        <span class="eyebrow">Three.js • Web Components • Single Shared Canvas</span>
         <h1>Layer3D</h1>
-        <p>Framework-agnostic 3D UI powered by <strong>one shared WebGL canvas</strong>.</p>
-        <div class="stats" id="stats">Initializing engine…</div>
-        <div class="hero-actions">
-          <l3-button color="#6366f1" class="btn-lg" id="add-card-btn">
-            <span>Add 4 Cards</span>
+        <p>
+          Build responsive, attractive 3D UI with <strong>one WebGL context</strong>,
+          on-demand rendering, and automatic off-screen culling.
+        </p>
+
+        <div class="telemetry" aria-live="polite">
+          <div class="metric">
+            <span class="metric-label">WebGL Canvases</span>
+            <strong id="stat-canvases">1</strong>
+          </div>
+          <div class="metric">
+            <span class="metric-label">Visible / Total</span>
+            <strong id="stat-views">0 / 0</strong>
+          </div>
+          <div class="metric">
+            <span class="metric-label">Render Calls</span>
+            <strong id="stat-renders">0</strong>
+          </div>
+          <div class="metric">
+            <span class="metric-label">DPR Cap</span>
+            <strong id="stat-dpr">1.0</strong>
+          </div>
+        </div>
+
+        <div class="controls">
+          <l3-button color="#6366f1" class="btn-action" id="add-4-btn">
+            <span>+ 4 Cards</span>
           </l3-button>
-          <l3-button color="#0ea5e9" class="btn-lg" id="reset-btn">
-            <span>Reset Grid</span>
+          <l3-button color="#0ea5e9" class="btn-action" id="add-16-btn">
+            <span>+ 16 Stress</span>
           </l3-button>
+          <l3-button color="#334155" class="btn-action" id="reset-btn">
+            <span>Reset</span>
+          </l3-button>
+        </div>
+
+        <div class="toolbar">
+          <label class="slider-control" for="depth-slider">
+            <span>Tilt Depth: <strong id="depth-value">1.0x</strong></span>
+            <input id="depth-slider" type="range" min="0.4" max="2" step="0.1" value="1" />
+          </label>
+          <div class="swatches" role="group" aria-label="Theme palette">
+            <button type="button" class="swatch is-active" data-theme="indigo" title="Indigo"></button>
+            <button type="button" class="swatch" data-theme="ocean" title="Ocean"></button>
+            <button type="button" class="swatch" data-theme="sunset" title="Sunset"></button>
+          </div>
         </div>
       </header>
 
-      <section class="grid" id="card-grid"></section>
+      <section class="section">
+        <div class="section-head">
+          <h2>Interactive 3D Card Grid</h2>
+          <p>Hover any card to tilt. Scroll down to watch <code>IntersectionObserver</code> cull off-screen views.</p>
+        </div>
+        <div class="grid" id="card-grid"></div>
+      </section>
+
+      <section class="section usage">
+        <div class="section-head">
+          <h2>Drop-in Usage</h2>
+          <p>Zero Three.js boilerplate required — just HTML attributes.</p>
+        </div>
+        <pre><code>&lt;l3-card color="#4338ca" depth="1"&gt;
+  &lt;span&gt;Hello Layer3D&lt;/span&gt;
+&lt;/l3-card&gt;
+
+&lt;l3-button color="#6366f1"&gt;
+  &lt;span&gt;Click Me&lt;/span&gt;
+&lt;/l3-button&gt;</code></pre>
+      </section>
     </main>
 
     <script type="module" src="/src/main.ts"></script>

@@ -10,7 +10,7 @@ import {
 } from 'three';
 import { Layer3DBaseElement } from './base-element.js';
 
-const sharedButtonGeometry = new BoxGeometry(2.6, 0.9, 0.34);
+const sharedButtonGeometry = new BoxGeometry(1, 1, 0.28);
 
 /**
  * <l3-button> — Tactile pressable 3D button rendered inside
@@ -141,8 +141,9 @@ export class L3Button extends Layer3DBaseElement {
     this.camera.aspect = aspect;
     this.camera.updateProjectionMatrix();
 
-    const scaleX = Math.max(0.5, Math.min(1.25, aspect * 0.44));
-    this.mesh.scale.set(scaleX, 1, 1);
+    const frustumHeight = 2 * Math.tan((this.camera.fov * Math.PI) / 360) * this.camera.position.z;
+    const frustumWidth = frustumHeight * aspect;
+    this.mesh.scale.set(frustumWidth * 0.92, frustumHeight * 0.84, 1);
   }
 
   protected override onUpdate(delta: number): boolean {

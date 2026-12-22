@@ -10,7 +10,7 @@ import {
 } from 'three';
 import { Layer3DBaseElement } from './base-element.js';
 
-const sharedCardGeometry = new BoxGeometry(2.6, 1.6, 0.22);
+const sharedCardGeometry = new BoxGeometry(1, 1, 0.22);
 
 /**
  * <l3-card> — High-performance 3D interactive tilt card rendered inside
@@ -120,9 +120,9 @@ export class L3Card extends Layer3DBaseElement {
     this.camera.aspect = aspect;
     this.camera.updateProjectionMatrix();
 
-    // Scale card smoothly to fit container aspect while leaving subtle breathing room for tilt.
-    const scaleX = Math.min(1, aspect * 0.56);
-    this.mesh.scale.set(scaleX, 0.92, 1);
+    const frustumHeight = 2 * Math.tan((this.camera.fov * Math.PI) / 360) * this.camera.position.z;
+    const frustumWidth = frustumHeight * aspect;
+    this.mesh.scale.set(frustumWidth * 0.88, frustumHeight * 0.84, 1);
   }
 
   protected override onUpdate(delta: number): boolean {
