@@ -1,30 +1,35 @@
 import {
   AmbientLight,
-  BoxGeometry,
-  Color,
   DirectionalLight,
+  ExtrudeGeometry,
   Mesh,
   MeshStandardMaterial,
   PerspectiveCamera,
   Scene,
 } from 'three';
 import { Layer3DBaseElement } from './base-element.js';
+import {
+  applySurfaceVariant,
+  createSurfaceMaterial,
+  getRoundedBoxGeometry,
+} from './visuals.js';
 
-const sharedButtonGeometry = new BoxGeometry(1, 1, 0.28);
+const sharedButtonGeometry = getRoundedBoxGeometry(1, 1, 0.14, 0.18, 0.03);
 
 /**
- * <l3-button> — Tactile pressable 3D button rendered inside
+ * <l3-button> — Tactile pressable rounded 3D button rendered inside
  * the single shared Layer3D WebGL canvas.
  *
  * Attributes:
  * - color: CSS/hex button color (default: "#6366f1")
+ * - variant: Material preset ("solid" | "glass" | "metallic", default: "solid")
  */
 export class L3Button extends Layer3DBaseElement {
-  static observedAttributes = ['color'];
+  static observedAttributes = ['color', 'variant'];
 
   private scene: Scene | null = null;
   private camera: PerspectiveCamera | null = null;
-  private mesh: Mesh<BoxGeometry, MeshStandardMaterial> | null = null;
+  private mesh: Mesh<ExtrudeGeometry, MeshStandardMaterial> | null = null;
   private material: MeshStandardMaterial | null = null;
 
   private targetZ = 0;
@@ -101,8 +106,12 @@ export class L3Button extends Layer3DBaseElement {
   }
 
   attributeChangedCallback(name: string, _oldVal: string | null, newVal: string | null): void {
-    if (name === 'color' && this.material && newVal) {
+    if (!this.material) return;
+    if (name === 'color' && newVal) {
       this.material.color.set(newVal);
+      this.invalidate();
+    } else if (name === 'variant') {
+      applySurfaceVariant(this.material, newVal);
       this.invalidate();
     }
   }
@@ -112,17 +121,15 @@ export class L3Button extends Layer3DBaseElement {
     const camera = new PerspectiveCamera(35, 1, 0.1, 100);
     camera.position.set(0, 0, 3.6);
 
-    scene.add(new AmbientLight(0xffffff, 1.0));
-    const key = new DirectionalLight(0xffffff, 1.5);
+    scene.add(new AmbientLight(0xffffff, 1.05));
+    const key = new DirectionalLight(0xffffff, 1.55);
     key.position.set(2, 4, 5);
     scene.add(key);
 
-    const color = new Color(this.getAttribute('color') ?? '#6366f1');
-    const material = new MeshStandardMaterial({
-      color,
-      roughness: 0.28,
-      metalness: 0.2,
-    });
+    const material = createSurfaceMaterial(
+      this.getAttribute('color') ?? '#6366f1',
+      this.getAttribute('variant')
+    );
 
     const mesh = new Mesh(sharedButtonGeometry, material);
     scene.add(mesh);
@@ -143,7 +150,7 @@ export class L3Button extends Layer3DBaseElement {
 
     const frustumHeight = 2 * Math.tan((this.camera.fov * Math.PI) / 360) * this.camera.position.z;
     const frustumWidth = frustumHeight * aspect;
-    this.mesh.scale.set(frustumWidth * 0.92, frustumHeight * 0.84, 1);
+    this.mesh.scale.set(frustumWidth * 0.9, frustumHeight * 0.82, 1);
   }
 
   protected override onUpdate(delta: number): boolean {

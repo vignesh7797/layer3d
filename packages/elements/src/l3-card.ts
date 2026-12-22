@@ -1,31 +1,36 @@
 import {
   AmbientLight,
-  BoxGeometry,
-  Color,
   DirectionalLight,
+  ExtrudeGeometry,
   Mesh,
   MeshStandardMaterial,
   PerspectiveCamera,
   Scene,
 } from 'three';
 import { Layer3DBaseElement } from './base-element.js';
+import {
+  applySurfaceVariant,
+  createSurfaceMaterial,
+  getRoundedBoxGeometry,
+} from './visuals.js';
 
-const sharedCardGeometry = new BoxGeometry(1, 1, 0.22);
+const sharedCardGeometry = getRoundedBoxGeometry(1, 1, 0.1, 0.09, 0.025);
 
 /**
- * <l3-card> — High-performance 3D interactive tilt card rendered inside
+ * <l3-card> — High-performance rounded 3D interactive tilt card rendered inside
  * the single shared Layer3D WebGL canvas.
  *
  * Attributes:
  * - color: CSS/hex accent color for the 3D slab (default: "#1e293b")
  * - depth: Tilt intensity multiplier (default: "1")
+ * - variant: Material preset ("solid" | "glass" | "metallic", default: "solid")
  */
 export class L3Card extends Layer3DBaseElement {
-  static observedAttributes = ['color', 'depth'];
+  static observedAttributes = ['color', 'depth', 'variant'];
 
   private scene: Scene | null = null;
   private camera: PerspectiveCamera | null = null;
-  private mesh: Mesh<BoxGeometry, MeshStandardMaterial> | null = null;
+  private mesh: Mesh<ExtrudeGeometry, MeshStandardMaterial> | null = null;
   private material: MeshStandardMaterial | null = null;
 
   private targetRotX = 0;
@@ -43,7 +48,7 @@ export class L3Card extends Layer3DBaseElement {
 
     this.targetRotY = nx * 0.42 * intensity;
     this.targetRotX = -ny * 0.34 * intensity;
-    this.targetZ = 0.22 * intensity;
+    this.targetZ = 0.2 * intensity;
     this.invalidate();
   };
 
@@ -74,8 +79,12 @@ export class L3Card extends Layer3DBaseElement {
   }
 
   attributeChangedCallback(name: string, _oldVal: string | null, newVal: string | null): void {
-    if (name === 'color' && this.material && newVal) {
+    if (!this.material) return;
+    if (name === 'color' && newVal) {
       this.material.color.set(newVal);
+      this.invalidate();
+    } else if (name === 'variant') {
+      applySurfaceVariant(this.material, newVal);
       this.invalidate();
     }
   }
@@ -85,23 +94,20 @@ export class L3Card extends Layer3DBaseElement {
     const camera = new PerspectiveCamera(36, 1, 0.1, 100);
     camera.position.set(0, 0, 4.2);
 
-    const ambient = new AmbientLight(0xffffff, 0.9);
-    scene.add(ambient);
+    scene.add(new AmbientLight(0xffffff, 0.95));
 
-    const key = new DirectionalLight(0xffffff, 1.4);
+    const key = new DirectionalLight(0xffffff, 1.45);
     key.position.set(3, 4, 5);
     scene.add(key);
 
-    const rim = new DirectionalLight(0x818cf8, 0.8);
+    const rim = new DirectionalLight(0x818cf8, 0.9);
     rim.position.set(-4, -2, 3);
     scene.add(rim);
 
-    const color = new Color(this.getAttribute('color') ?? '#1e293b');
-    const material = new MeshStandardMaterial({
-      color,
-      roughness: 0.34,
-      metalness: 0.25,
-    });
+    const material = createSurfaceMaterial(
+      this.getAttribute('color') ?? '#1e293b',
+      this.getAttribute('variant')
+    );
 
     const mesh = new Mesh(sharedCardGeometry, material);
     scene.add(mesh);
@@ -122,7 +128,7 @@ export class L3Card extends Layer3DBaseElement {
 
     const frustumHeight = 2 * Math.tan((this.camera.fov * Math.PI) / 360) * this.camera.position.z;
     const frustumWidth = frustumHeight * aspect;
-    this.mesh.scale.set(frustumWidth * 0.88, frustumHeight * 0.84, 1);
+    this.mesh.scale.set(frustumWidth * 0.86, frustumHeight * 0.82, 1);
   }
 
   protected override onUpdate(delta: number): boolean {

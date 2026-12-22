@@ -15,6 +15,7 @@ const resetBtn = document.getElementById('reset-btn') as HTMLElement;
 const depthSlider = document.getElementById('depth-slider') as HTMLInputElement;
 const depthValue = document.getElementById('depth-value') as HTMLElement;
 const swatches = Array.from(document.querySelectorAll<HTMLButtonElement>('.swatch'));
+const variantButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('.variant-btn'));
 
 const statCanvases = document.getElementById('stat-canvases') as HTMLElement;
 const statViews = document.getElementById('stat-views') as HTMLElement;
@@ -22,6 +23,7 @@ const statRenders = document.getElementById('stat-renders') as HTMLElement;
 const statDpr = document.getElementById('stat-dpr') as HTMLElement;
 
 let activeTheme = 'indigo';
+let activeVariant = 'solid';
 let cardCount = 0;
 
 function getColor(index: number): string {
@@ -36,6 +38,7 @@ function addCards(count: number): void {
     const card = document.createElement('l3-card');
     card.setAttribute('color', getColor(cardCount - 1));
     card.setAttribute('depth', depth);
+    card.setAttribute('variant', activeVariant);
     card.innerHTML = `
       <div class="card-label">
         <span class="card-index">#${String(cardCount).padStart(2, '0')}</span>
@@ -61,6 +64,13 @@ function applyDepthToExistingCards(depth: string): void {
   });
 }
 
+function applyVariantToAll(variant: string): void {
+  const cards = Array.from(grid.querySelectorAll('l3-card'));
+  cards.forEach((card) => card.setAttribute('variant', variant));
+
+  [add4Btn, add16Btn, resetBtn].forEach((btn) => btn.setAttribute('variant', variant));
+}
+
 function resetGrid(): void {
   grid.innerHTML = '';
   cardCount = 0;
@@ -83,6 +93,16 @@ swatches.forEach((swatch) => {
     activeTheme = theme;
     swatches.forEach((btn) => btn.classList.toggle('is-active', btn === swatch));
     applyThemeToExistingCards();
+  });
+});
+
+variantButtons.forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const variant = btn.dataset.variant;
+    if (!variant) return;
+    activeVariant = variant;
+    variantButtons.forEach((item) => item.classList.toggle('is-active', item === btn));
+    applyVariantToAll(variant);
   });
 });
 
