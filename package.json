@@ -1,0 +1,17 @@
+{
+  "name": "layer3d-monorepo",
+  "private": true,
+  "version": "0.1.0",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "build": "npm run build --workspace=@layer3d/core && npm run build --workspace=@layer3d/elements && npm run build --workspace=@layer3d/demo",
+    "typecheck": "npm run typecheck --workspace=@layer3d/core && npm run typecheck --workspace=@layer3d/elements",
+    "dev": "npm run dev --workspace=@layer3d/demo"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.2"
+  }
+}

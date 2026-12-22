@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Layer3D — Single-Canvas 3D UI Playground</title>
+  </head>
+  <body>
+    <main class="page">
+      <header class="hero">
+        <h1>Layer3D</h1>
+        <p>Framework-agnostic 3D UI powered by <strong>one shared WebGL canvas</strong>.</p>
+        <div class="stats" id="stats">Initializing engine…</div>
+        <div class="hero-actions">
+          <l3-button color="#6366f1" class="btn-lg" id="add-card-btn">
+            <span>Add 4 Cards</span>
+          </l3-button>
+          <l3-button color="#0ea5e9" class="btn-lg" id="reset-btn">
+            <span>Reset Grid</span>
+          </l3-button>
+        </div>
+      </header>
+
+      <section class="grid" id="card-grid"></section>
+    </main>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
